@@ -41,6 +41,7 @@ jobs:
           name: CSD-Receipt-windows
           path: dist/*.exe
           if-no-files-found: error
+          retention-days: 5
 
       - name: Attach .exe to release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')

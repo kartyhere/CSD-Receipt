@@ -8,6 +8,7 @@ const { execFile } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pageOf } = require('./pages.cjs');
+const { ensureLicensed } = require('./license/gate.cjs');
 const Layout = require('./layout.js');
 const { fontOk } = require('./fonts.cjs');
 
@@ -27,6 +28,7 @@ const DIALOG = '__windows_dialog__';
 const FONT_MISSING = 'Courier New Bold is not installed on this computer, so nothing was printed. Install the Courier New font in Windows (Settings > Fonts) and try again.';
 
 let win = null; let data = null;
+let licensed = false; // set once the license key check lets the app open
 // CSD Receipt's own data folder, %APPDATA%\CSD Receipt, always: not BOH's, and not a different one when run from source.
 // (The window test points it at a throw-away folder first and sets CSDRECEIPT_TEST_PROFILE.)
 const DATA_FOLDER = 'CSD Receipt';
@@ -186,19 +188,28 @@ function createWindow() {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', createWindow);
+  // A second start while the key is being asked for doesn't open the main window past it.
+  app.on('second-instance', () => { if (licensed) createWindow(); });
   // No other pages, windows, downloads, permissions or web requests: the app only shows its own page.
   app.on('web-contents-created', (_e, contents) => {
     contents.on('will-navigate', (ev, url) => { if (!isOurPage(url)) ev.preventDefault(); });
     contents.on('will-attach-webview', (ev) => ev.preventDefault());
     contents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   });
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     require('electron').Menu.setApplicationMenu(null);
     session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
     session.defaultSession.webRequest.onBeforeRequest((details, cb) => cb({ cancel: !/^(file|data|devtools|chrome-extension):/.test(details.url) }));
     session.defaultSession.on('will-download', (ev) => ev.preventDefault());
     registerHandlers();
+    // License key: asked for once per computer before the main window opens (src/license/).
+    // The key check goes out from the main process, not through this session, so the request
+    // block above doesn't stop it; nothing else goes online.
+    const allowed = await ensureLicensed({
+      appId: 'csd-receipt', appName: 'CSD Receipt', icon: path.join(__dirname, 'icon.png'), contact: 'Ask Karthik for one.',
+    });
+    if (!allowed) { app.quit(); return; }
+    licensed = true;
     createWindow();
   });
   app.on('window-all-closed', () => app.quit());

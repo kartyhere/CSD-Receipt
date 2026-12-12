@@ -13,6 +13,7 @@ process.env.CSDRECEIPT_TEST_PDF_DIR = out;
 process.env.CSDRECEIPT_TEST_NO_PRINTERS = '1'; // like Karthik's PC: Electron's list comes back empty
 process.env.CSDRECEIPT_TEST_FONT = 'Liberation Mono'; process.env.CSDRECEIPT_TEST_FONT_PS = 'LiberationMono';
 process.env.CSDRECEIPT_TEST_PROFILE = '1'; // keep the throw-away profile below instead of %APPDATA%\CSD Receipt
+process.env.LICENSE_TEST_OFF = '1'; // the license key window has its own test in the key server's repo
 app.setPath('userData', profile);
 const errors = [];
 app.on('web-contents-created', (_, c) => { c.on('console-message', (d) => { if (d.level === 'error' || d.level === 3) errors.push(d.message); }); });

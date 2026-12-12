@@ -1,3 +1,12 @@
+# 1.0.7 — License keys
+
+- On first start the app asks for a license key (it starts with CSD-). Ask Karthik for one. The key is checked online once and then locks to this computer; a different computer needs a new key.
+- After that the license is checked without internet and renewed online once a day while the app is used. It keeps working offline for up to 7 days. A cancelled or ended key stops the app at the next renewal.
+- The only internet use is this key check (the key, the app's name and version, the computer's name and a fingerprint of its Windows id). It goes out from the app's main process; the page itself still can't reach anything online.
+- A second start while the key window is open doesn't open the main window past it.
+- Keys are made in Key Admin (Karthik's phone), served by the license server in Supabase. The key window is the same as Bank Receipt Check's (`src/license/`, copied from the AuthApp repo).
+- Checked: unit tests and the privacy scan. Not checked here: the window test and the .exe on Windows.
+
 # 1.0.6 — New logo: CSD
 
 - Karthik chose logo C out of four options: the letters CSD in bold monospace on BOH's dark green (#0E3B2E), with a mint (#3FDC9F) underline.

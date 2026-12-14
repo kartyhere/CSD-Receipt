@@ -43,8 +43,20 @@ jobs:
           if-no-files-found: error
           retention-days: 5
 
-      - name: Attach .exe to release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*.exe
+      # Each new version pushed to main becomes a release (tag vX.Y.Z) with the .exe attached.
+      # A version that already has a release is left alone, so pushes without a version bump publish nothing.
+      - name: Publish the release (main, once per version)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists, nothing to publish."
+            exit 0
+          fi
+          node scripts/release-notes.cjs "$version" > release-notes.md
+          gh release create "$tag" dist/*.exe --target "$GITHUB_SHA" --title "CSD Receipt $version" --notes-file release-notes.md

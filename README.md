@@ -47,6 +47,6 @@ xvfb-run -a node_modules/.bin/electron --no-sandbox --disable-gpu test/app-elect
 npm start                      # run from source
 ```
 
-A push to `main` makes GitHub Actions build `CSD-Receipt-<version>-portable.exe` (Actions › latest run › Artifacts). A tag `v*` also attaches it to a release.
+A push to `main` makes GitHub Actions build `CSD-Receipt-<version>-portable.exe` (Actions › latest run › Artifacts). When the version in `package.json` has no release yet, the same run publishes it on the repo's Releases page (tag `v<version>`, notes from `CHANGES.md`) with the .exe attached.
 
 The window test runs on Linux, which has no Courier New. It stands in Liberation Mono (same letter widths) through `CSDRECEIPT_TEST_FONT` / `CSDRECEIPT_TEST_FONT_PS`, and writes PDFs instead of printing through `CSDRECEIPT_TEST_PDF_DIR`. These settings are ignored in the packaged app.

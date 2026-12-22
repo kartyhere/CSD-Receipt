@@ -2,6 +2,19 @@
 
 A small Windows app that prints the GST number, PO number, SR number and PO date on the CSD page, one after another. It was taken out of Business Operations Hub (project 12, CSD Print) to run on its own: no sign-in, one window.
 
+**Latest version: 1.0.8.** `CHANGES.md` lists what changed in each version, newest first.
+
+## Download
+
+Open the repo's **Releases** page and download `CSD-Receipt-<version>-portable.exe` from the newest release. It is a portable Windows app: no installer, just run it. Your GST number, printer and Printed list stay in the app's own data folder, so a new version opens with them.
+
+## License key
+
+- On first start the app asks for a license key (it starts with CSD-; ask Karthik for one). The key is checked online once and then locked to this computer; a different computer needs a new key.
+- After that the key is checked without internet and renewed online once a day. Each start also checks it online once in the background. It keeps working offline for up to 7 days, but never past the key's own end date.
+- Key Admin can make 1 day and 1 week keys for trials. A key that ends or is cancelled while the app is open is noticed within a minute: the app hides its window and shows the key window. A new key brings the window back; closing the key window closes the app.
+- A reinstall, or a deleted license file, finds the key again: the app asks the key server whether a key is already active on this computer and opens without the key being typed again. The key window has Check again.
+
 ## Using it
 
 1. Type the GST number once. It is hidden on screen (Show / Hide) and remembered on this computer. Leave it empty for no GST line.
@@ -35,7 +48,7 @@ The .exe is mostly Electron (Chromium and Node). The app's own code is about 45 
 
 ## Where things are kept
 
-`%APPDATA%\CSD Receipt\csd-receipt.dat` (shown in the sidebar under Data file) is CSD Receipt's own data file, separate from BOH. It holds the GST number, last PO date, last printer and the Printed list. It is sealed with Windows' own protection (Electron safeStorage). The GST number is never written to the Printed list or into the PDF's file details. Nothing is sent anywhere: the app blocks every web request, permission, download and new window.
+`%APPDATA%\CSD Receipt\csd-receipt.dat` (shown in the sidebar under Data file) is CSD Receipt's own data file, separate from BOH. It holds the GST number, last PO date, last printer and the Printed list. It is sealed with Windows' own protection (Electron safeStorage). The GST number is never written to the Printed list or into the PDF's file details. Nothing else is sent anywhere: the only internet use is the license key check, from the app's main process (the key, the app's name and version, the computer's name and a fingerprint of its Windows id). The page itself blocks every web request, permission, download and new window.
 
 ## Build and test
 
@@ -47,6 +60,6 @@ xvfb-run -a node_modules/.bin/electron --no-sandbox --disable-gpu test/app-elect
 npm start                      # run from source
 ```
 
-A push to `main` makes GitHub Actions build `CSD-Receipt-<version>-portable.exe` (Actions › latest run › Artifacts). When the version in `package.json` has no release yet, the same run publishes it on the repo's Releases page (tag `v<version>`, notes from `CHANGES.md`) with the .exe attached.
+A push to `main` makes GitHub Actions build `CSD-Receipt-<version>-portable.exe` (Actions › latest run › Artifacts). A commit with `[skip ci]` in its message (like README-only changes) builds nothing. When the version in `package.json` has no release yet, the same run publishes it on the repo's Releases page (tag `v<version>`, notes from `CHANGES.md`) with the .exe attached.
 
 The window test runs on Linux, which has no Courier New. It stands in Liberation Mono (same letter widths) through `CSDRECEIPT_TEST_FONT` / `CSDRECEIPT_TEST_FONT_PS`, and writes PDFs instead of printing through `CSDRECEIPT_TEST_PDF_DIR`. These settings are ignored in the packaged app.

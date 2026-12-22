@@ -1,3 +1,12 @@
+# 1.0.8 — The license key is checked while the app is open, and found again after a reinstall
+
+- Key Admin can now make 1 day and 1 week keys for trials (karty, 16 Dec 2026). A key that ends while the app is open is now noticed within a minute: the app hides its window and shows the key window. A new key brings the window back; closing the key window closes the app. Before, it was noticed only at the next start.
+- A cancelled key is noticed the same way after the next online check. Each start now checks the key online once in the background; offline, the app opens as before.
+- The 7 offline days never reach past a key's end, so a short key stops on time without internet too.
+- If the license file on a computer is deleted or the app is reinstalled, the app asks the key server whether a key is already active on this computer and opens without the key being typed again. The key window has Check again.
+- `src/license/` copied unchanged from the AuthApp repo (the same copy Bank Receipt Check uses).
+- Checked: unit tests (new: a 1 day key stops on time offline) and the privacy scan. Not checked here: the window test and the .exe on Windows.
+
 # 1.0.7 — License keys
 
 - On first start the app asks for a license key (it starts with CSD-). Ask Karthik for one. The key is checked online once and then locks to this computer; a different computer needs a new key.
